@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gastos são Viagens: o app que mostra a viagem que seus pontos já pagam</title>
+<meta name="description" content="Veja quanto valem seus pontos, pare de perder por vencimento, receba ofertas em milhas todo dia e monte o roteiro da viagem. Comece grátis.">
+<meta property="og:title" content="Gastos são Viagens: seus gastos já pagam a próxima viagem">
+<meta property="og:description" content="Carteira de pontos, aviso de vencimento, ofertas do dia e roteiro de viagem. Comece grátis.">
+<meta name="theme-color" content="#06231f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fundo:#06231f; --fundo2:#041a17; --card:#0c2f29; --card2:#0f362f;
+  --borda:#8a7440; --linha:#3a5a4c; --ouro:#e0ac44; --ouro2:#f1cf7a;
+  --creme:#f4ebd3; --suave:#a9bdb2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;color:var(--creme);background:var(--fundo2);line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:700;line-height:1.15}
+h1{font-size:clamp(2.1rem,7vw,3.6rem)}
+h2{font-size:clamp(1.7rem,5vw,2.5rem);margin-bottom:.6rem}
+h3{font-size:1.2rem;margin-bottom:.35rem}
+em{font-style:italic;color:var(--ouro2)}
+a{color:var(--ouro2)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+section{padding:64px 0}
+.sub{color:var(--suave);max-width:640px;font-size:1.05rem}
+.centro{text-align:center}.centro .sub{margin:0 auto}
+.tag{display:inline-block;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro);border:1px solid var(--borda);border-radius:99px;padding:6px 14px;margin-bottom:18px}
+.btn{display:inline-block;background:linear-gradient(180deg,var(--ouro),#d2a634);color:var(--fundo);font-weight:700;text-decoration:none;border:0;border-radius:12px;padding:16px 26px;font-size:1.05rem;cursor:pointer;font-family:inherit;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.fantasma{background:transparent;color:var(--creme);border:1px solid var(--borda)}
+.nota{font-size:.85rem;color:var(--suave);margin-top:12px}
+
+/* topo */
+.barra{position:sticky;top:0;z-index:20;background:rgba(4,26,23,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(138,116,64,.35)}
+.barra .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.marca{font-family:"Playfair Display",serif;font-weight:700;font-size:1.1rem;color:var(--creme);text-decoration:none}
+.marca b{color:var(--ouro)}
+.barra .btn{padding:10px 16px;font-size:.9rem}
+
+.hero{background:radial-gradient(ellipse at 70% 0%,#0b332c 0%,var(--fundo) 45%,var(--fundo2) 100%);padding:56px 0 72px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.hero p.sub{margin:18px 0 26px;font-size:1.12rem}
+.acoes{display:flex;gap:12px;flex-wrap:wrap}
+.selos{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:.88rem;color:var(--suave)}
+.selos span::before{content:"✓ ";color:var(--ouro)}
+
+/* celular desenhado */
+.fone{width:270px;margin:0 auto;background:#02110f;border:2px solid var(--borda);border-radius:36px;padding:14px;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.tela{background:var(--fundo);border-radius:24px;padding:16px 14px;min-height:440px}
+.tela small{color:var(--suave);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase}
+.tela .total{font-family:"Playfair Display",serif;font-size:1.7rem;color:var(--ouro2);margin:2px 0 12px}
+.linha{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:.82rem}
+.linha b{display:block;font-size:.88rem}
+.linha span{color:var(--suave);font-size:.72rem}
+.alerta{background:rgba(224,172,68,.12);border:1px solid var(--borda);border-radius:12px;padding:10px 12px;font-size:.78rem;margin:10px 0}
+.alerta b{color:var(--ouro2)}
+.oferta{background:var(--card2);border-radius:12px;padding:10px 12px;font-size:.78rem;border-left:3px solid var(--ouro)}
+.ilustra{font-size:.72rem;color:var(--suave);text-align:center;margin-top:10px}
+
+/* blocos */
+.grade{display:grid;gap:16px;margin-top:32px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--linha);border-radius:16px;padding:22px}
+.card p{color:var(--suave);font-size:.95rem}
+.card .num{font-family:"Playfair Display",serif;color:var(--ouro);font-size:1.6rem;margin-bottom:6px}
+.dor .card{border-color:rgba(138,116,64,.5)}
+.faixa{background:var(--fundo)}
+.passo{counter-increment:p}
+.passo .num::before{content:counter(p)}
+.passos{counter-reset:p}
+
+/* comparação */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:32px}
+.vs .card ul,.plano ul{list-style:none;margin-top:10px}
+.vs li,.plano li{padding:7px 0 7px 24px;position:relative;font-size:.95rem;border-bottom:1px solid rgba(58,90,76,.5)}
+.vs li:last-child,.plano li:last-child{border:0}
+.vs li::before,.plano li::before{content:"✓";position:absolute;left:0;color:var(--ouro);font-weight:700}
+.vs .eles{opacity:.8}.vs .eles li::before{content:"•";color:var(--suave)}
+.vs .nos{border:1px solid var(--borda);background:var(--card2)}
+
+/* planos */
+.planos{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px;align-items:stretch}
+.plano{background:var(--card);border:1px solid var(--linha);border-radius:18px;padding:26px 22px;display:flex;flex-direction:column}
+.plano.destaque{border:2px solid var(--ouro);background:var(--card2)}
+.plano .preco{font-family:"Playfair Display",serif;font-size:1.9rem;color:var(--ouro2);margin:6px 0 2px}
+.plano .para{color:var(--suave);font-size:.9rem;margin-bottom:8px}
+.plano .btn{margin-top:auto;text-align:center}
+.plano ul{margin-bottom:20px}
+.selo{align-self:flex-start;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;background:var(--ouro);color:var(--fundo);font-weight:700;border-radius:99px;padding:4px 10px;margin-bottom:10px}
+.selo.cinza{background:transparent;border:1px solid var(--borda);color:var(--ouro)}
+
+/* cadastro */
+.cadastro{background:radial-gradient(ellipse at 50% 0%,#0b332c 0%,var(--fundo) 60%)}
+form{max-width:520px;margin:28px auto 0;background:var(--card);border:1px solid var(--borda);border-radius:20px;padding:26px 22px;text-align:left}
+label{display:block;font-size:.85rem;font-weight:600;margin:14px 0 6px}
+label:first-of-type{margin-top:0}
+input[type=text],input[type=email],input[type=tel],select{width:100%;background:var(--fundo2);border:1px solid var(--linha);color:var(--creme);border-radius:10px;padding:14px;font-size:1rem;font-family:inherit}
+input:focus,select:focus{outline:2px solid var(--ouro);border-color:var(--ouro)}
+.aceite{display:flex;gap:10px;align-items:flex-start;margin:18px 0 6px;font-size:.88rem;font-weight:400;color:var(--suave)}
+.aceite input{margin-top:3px;width:18px;height:18px;accent-color:var(--ouro);flex:none}
+form .btn{width:100%;margin-top:14px}
+.hp{position:absolute;left:-9999px;opacity:0}
+.erro{color:#ffb4a2;font-size:.88rem;margin-top:10px;min-height:1.2em}
+.ok{display:none;text-align:center}
+.ok .caixa{max-width:520px;margin:28px auto 0;background:var(--card);border:1px solid var(--borda);border-radius:20px;padding:30px 22px}
+.ok h3{font-size:1.5rem;color:var(--ouro2)}
+.ok p{color:var(--suave);margin:10px 0 18px}
+
+/* faq */
+details{background:var(--card);border:1px solid var(--linha);border-radius:14px;padding:16px 18px;margin-top:10px}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--ouro);font-size:1.2rem}
+details[open] summary::after{content:"−"}
+details p{color:var(--suave);margin-top:10px;font-size:.95rem}
+.faq{max-width:760px;margin:28px auto 0}
+
+footer{border-top:1px solid rgba(138,116,64,.35);padding:30px 0 90px;font-size:.82rem;color:var(--suave);text-align:center}
+footer b{color:var(--creme);font-family:"Playfair Display",serif;font-size:1rem;display:block;margin-bottom:6px}
+.fixo{display:none}
+
+@media(max-width:820px){
+  section{padding:48px 0}
+  .hero .wrap{grid-template-columns:1fr;gap:34px}
+  .g2,.g3,.g4,.vs,.planos{grid-template-columns:1fr}
+  .g4{grid-template-columns:1fr 1fr}
+  .barra .btn{display:none}
+  .fixo{display:block;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(4,26,23,.96);border-top:1px solid var(--borda)}
+  .fixo .btn{display:block;text-align:center;padding:14px}
+}
+</style>
+</head>
+<body>
+
+<div class="barra"><div class="wrap">
+  <a class="marca" href="#topo">Gastos são <b>Viagens</b></a>
+  <a class="btn" href="#cadastro">Quero meu acesso grátis</a>
+</div></div>
+
+<header class="hero" id="topo"><div class="wrap">
+  <div>
+    <span class="tag">App do Diego Moreira · Gestor de viagens com milhas</span>
+    <h1>Seus gastos já pagam a próxima viagem. <em>O app mostra qual.</em></h1>
+    <p class="sub">Veja quanto valem os pontos que você tem, receba aviso antes de eles vencerem, acompanhe ofertas em milhas todo dia e saia com o roteiro da viagem pronto.</p>
+    <div class="acoes">
+      <a class="btn" href="#cadastro">Quero meu acesso grátis</a>
+      <a class="btn fantasma" href="#como">Ver como funciona</a>
+    </div>
+    <div class="selos"><span>Começar é grátis</span><span>Sem cartão de crédito</span><span>Abre no celular, sem baixar da loja</span></div>
+  </div>
+  <div>
+    <div class="fone"><div class="tela">
+      <small>Sua carteira de pontos</small>
+      <div class="total">186.400 pontos</div>
+      <div class="linha"><div><b>Livelo</b><span>vence em 14 meses</span></div><div>92.000</div></div>
+      <div class="linha"><div><b>Smiles</b><span>vence em 27 dias</span></div><div>41.400</div></div>
+      <div class="linha"><div><b>LATAM Pass</b><span>vence em 9 meses</span></div><div>53.000</div></div>
+      <div class="alerta"><b>Atenção:</b> 41.400 pontos Smiles vencem em 27 dias.</div>
+      <div class="oferta"><b>Oferta do dia</b><br>GRU → LIS em milhas, ida e volta</div>
+    </div></div>
+    <p class="ilustra">Tela ilustrativa, com valores de exemplo.</p>
+  </div>
+</div></header>
+
+<section class="dor"><div class="wrap centro">
+  <h2>Viajar é a parte boa. <em>Perder pontos é o que dói.</em></h2>
+  <p class="sub">Você já gasta no cartão todo mês. O que falta é enxergar o que esse gasto virou e usar antes que suma.</p>
+  <div class="grade g4" style="text-align:left">
+    <div class="card"><h3>Pontos que vencem</h3><p>Cada programa tem um prazo. Sem aviso, o saldo zera e você só descobre depois.</p></div>
+    <div class="card"><h3>Saldo espalhado</h3><p>Um pouco no banco, um pouco em cada companhia. Ninguém soma, ninguém usa.</p></div>
+    <div class="card"><h3>Oferta que passa</h3><p>As boas emissões em milhas duram pouco. Quem não está olhando, perde.</p></div>
+    <div class="card"><h3>Roteiro na última hora</h3><p>Passagem comprada e nada planejado. O passeio bom fica para a próxima.</p></div>
+  </div>
+</div></section>
+
+<section class="faixa" id="como"><div class="wrap centro">
+  <span class="tag">Como funciona</span>
+  <h2>Três passos. <em>Menos de um minuto para começar.</em></h2>
+  <div class="grade g3 passos" style="text-align:left">
+    <div class="card passo"><div class="num"></div><h3>Faça seu cadastro</h3><p>Nome, WhatsApp e e-mail. Você recebe o acesso e abre direto no celular, como um app.</p></div>
+    <div class="card passo"><div class="num"></div><h3>Coloque seus pontos</h3><p>Informe o saldo e a validade de cada programa. O app soma tudo e passa a vigiar os vencimentos.</p></div>
+    <div class="card passo"><div class="num"></div><h3>Escolha para onde ir</h3><p>Acompanhe as ofertas do dia e peça o roteiro do destino, montado pelo seu ritmo e pelo seu bolso.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap centro">
+  <span class="tag">O que tem no app</span>
+  <h2>Do ponto parado <em>até o dia do embarque</em></h2>
+  <div class="grade g3" style="text-align:left">
+    <div class="card"><h3>Carteira de pontos</h3><p>Todos os seus programas em uma tela só, com o total somado e a data de validade de cada um.</p></div>
+    <div class="card"><h3>Aviso de vencimento</h3><p>Quando faltam 30 dias para um saldo vencer, o app avisa. Dá tempo de usar ou transferir.</p></div>
+    <div class="card"><h3>Ofertas do dia</h3><p>As ofertas de Azul, Smiles e LATAM reunidas e atualizadas diariamente, sem você abrir três sites.</p></div>
+    <div class="card"><h3>Roteiro de viagem</h3><p>Diga o destino, os dias e o que você gosta. O app devolve os dias organizados, com no máximo quatro paradas por dia.</p></div>
+    <div class="card"><h3>Quanto valem seus pontos</h3><p>Uma calculadora mostra, em reais, o que você já deixou na mesa e o que ainda dá para aproveitar.</p></div>
+    <div class="card"><h3>Gente de verdade por trás</h3><p>Ficou com dúvida? Um botão leva você ao WhatsApp da equipe do Diego. Aqui o atendimento é de pessoa, não de robô.</p></div>
+  </div>
+</div></section>
+
+<section class="faixa"><div class="wrap centro">
+  <span class="tag">A diferença</span>
+  <h2>App de roteiro organiza a viagem. <em>O nosso também faz ela caber nos seus pontos.</em></h2>
+  <div class="vs" style="text-align:left">
+    <div class="card eles"><h3>Apps comuns de viagem</h3><ul>
+      <li>Montam o roteiro dia a dia</li>
+      <li>Guardam reservas e gastos</li>
+      <li>Você paga a passagem em dinheiro</li>
+      <li>Atendimento por assistente automático</li>
+    </ul></div>
+    <div class="card nos"><h3>Gastos são Viagens</h3><ul>
+      <li>Monta o roteiro dia a dia</li>
+      <li>Soma seus pontos e vigia os vencimentos</li>
+      <li>Mostra ofertas para emitir em milhas</li>
+      <li>Equipe especialista em milhas a um toque</li>
+      <li>Se quiser, a gente faz tudo por você</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section id="planos"><div class="wrap centro">
+  <span class="tag">Planos</span>
+  <h2>Comece grátis. <em>Evolua quando fizer sentido.</em></h2>
+  <p class="sub">O plano grátis não tem prazo para acabar. O que você cadastrar continua seu.</p>
+  <div class="planos" style="text-align:left">
+    <div class="plano destaque">
+      <span class="selo">Comece por aqui</span>
+      <h3>Grátis</h3>
+      <div class="preco">R$ 0</div>
+      <div class="para">Para parar de perder pontos e planejar a primeira viagem.</div>
+      <ul>
+        <li>Carteira de pontos com validade</li>
+        <li>Aviso 30 dias antes do vencimento</li>
+        <li>Ofertas do dia de Azul, Smiles e LATAM</li>
+        <li>Calculadora do valor dos seus pontos</li>
+        <li>1 roteiro de viagem por mês</li>
+        <li>Contato com a equipe pelo WhatsApp</li>
+      </ul>
+      <a class="btn" href="#cadastro">Quero meu acesso grátis</a>
+    </div>
+    <div class="plano">
+      <span class="selo cinza">Em preparação</span>
+      <h3>Completo</h3>
+      <div class="preco">Em breve</div>
+      <div class="para">Para quem viaja todo ano e quer tudo em um lugar só.</div>
+      <ul>
+        <li>Tudo do plano grátis</li>
+        <li>Roteiros sem limite mensal</li>
+        <li>Alerta de oferta para os destinos que você escolher</li>
+        <li>Registro de viagens, hospedagens e passeios</li>
+        <li>Registro de transferências com bônus</li>
+        <li>Economia de cada viagem calculada</li>
+      </ul>
+      <a class="btn fantasma" href="#cadastro">Entrar na lista e ser avisado</a>
+    </div>
+    <div class="plano">
+      <span class="selo cinza">Feito por você</span>
+      <h3>Gestão de milhas</h3>
+      <div class="preco">Parceria anual</div>
+      <div class="para">Para quem gasta a partir de R$ 15 mil por mês no cartão e não tem tempo.</div>
+      <ul>
+        <li>Tudo do plano completo</li>
+        <li>Equipe cuida dos seus pontos o ano inteiro</li>
+        <li>Estratégia para multiplicar o que você acumula</li>
+        <li>Cotação e emissão das suas passagens</li>
+        <li>Você viaja, a gente cuida do resto</li>
+      </ul>
+      <a class="btn fantasma" id="wppGestao" href="#" target="_blank" rel="noopener">Falar com a equipe</a>
+    </div>
+  </div>
+</div></section>
+
+<section class="faixa"><div class="wrap centro">
+  <h2>Cada pessoa <em>viaja de um jeito</em></h2>
+  <div class="grade g3" style="text-align:left">
+    <div class="card"><h3>Nunca usei meus pontos</h3><p>Comece pela carteira: em poucos minutos você descobre o que tem e o que está perto de vencer.</p></div>
+    <div class="card"><h3>Já viajo com milhas</h3><p>Use as ofertas do dia e o roteiro para decidir mais rápido e não deixar passar uma boa emissão.</p></div>
+    <div class="card"><h3>Quero que façam por mim</h3><p>Entre pelo app, conheça o trabalho e, quando quiser, passe a gestão inteira para a equipe.</p></div>
+  </div>
+</div></section>
+
+<section class="cadastro" id="cadastro"><div class="wrap centro">
+  <span class="tag">Acesso grátis</span>
+  <h2>Peça seu acesso. <em>É grátis.</em></h2>
+  <p class="sub">Os acessos são liberados por ordem de cadastro. Você recebe o link assim que o seu for liberado.</p>
+
+  <form id="form" novalidate>
+    <label for="nome">Nome completo</label>
+    <input type="text" id="nome" autocomplete="name" required>
+    <label for="tel">WhatsApp com DDD</label>
+    <input type="tel" id="tel" inputmode="numeric" autocomplete="tel" placeholder="(11) 99999-9999" required>
+    <label for="email">E-mail</label>
+    <input type="email" id="email" autocomplete="email" required>
+    <label for="gasto">Quanto você gasta por mês no cartão?</label>
+    <select id="gasto" required>
+      <option value="">Escolha uma faixa</option>
+      <option value="3000">Até R$ 5 mil</option>
+      <option value="10000">De R$ 5 mil a R$ 15 mil</option>
+      <option value="20000">De R$ 15 mil a R$ 30 mil</option>
+      <option value="40000">Acima de R$ 30 mil</option>
+    </select>
+    <label for="uso">O que acontece com seus pontos hoje?</label>
+    <select id="uso" required>
+      <option value="">Escolha uma opção</option>
+      <option value="0.9">Acumulo e quase nunca uso</option>
+      <option value="0.65">Uso de vez em quando</option>
+      <option value="0.3">Já uso bem</option>
+    </select>
+    <label for="interesse">O que você procura?</label>
+    <select id="interesse" required>
+      <option value="">Escolha uma opção</option>
+      <option value="usar-app">Organizar meus pontos e viagens sozinho</option>
+      <option value="feito-por-mim">Que alguém faça a gestão por mim</option>
+      <option value="ser-gestor">Aprender a ser gestor de milhas</option>
+    </select>
+    <input class="hp" type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="aceite"><input type="checkbox" id="aceite"> Quero receber ofertas e novidades do Diego Moreira por WhatsApp e e-mail.</label>
+    <button class="btn" type="submit" id="enviar">Quero meu acesso grátis</button>
+    <div class="erro" id="erro" role="alert"></div>
+    <p class="nota">Seus dados são usados para criar seu acesso ao app. Você pode pedir a exclusão a qualquer momento pelo WhatsApp da equipe.</p>
+  </form>
+
+  <div class="ok" id="ok">
+    <div class="caixa">
+      <h3>Pedido recebido!</h3>
+      <p>Seu nome está na lista. Assim que seu acesso for liberado, você recebe o link. Quer adiantar a conversa?</p>
+      <a class="btn" id="wppOk" href="#" target="_blank" rel="noopener">Falar com a equipe no WhatsApp</a>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap centro">
+  <h2>Perguntas <em>frequentes</em></h2>
+  <div class="faq" style="text-align:left">
+    <details><summary>Preciso pagar para usar?</summary><p>Não. O plano grátis não pede cartão e não tem prazo para acabar. Carteira de pontos, aviso de vencimento, ofertas do dia e um roteiro por mês estão incluídos.</p></details>
+    <details><summary>Preciso baixar da loja de aplicativos?</summary><p>Não. Você abre o link no celular e adiciona à tela inicial. Ele fica com ícone próprio e abre em tela cheia, como qualquer app.</p></details>
+    <details><summary>O app acessa minhas contas dos programas de pontos?</summary><p>Não. No app você informa o saldo e a validade. Ninguém pede a senha dos seus programas para você usar o plano grátis.</p></details>
+    <details><summary>Não entendo nada de milhas. Serve para mim?</summary><p>Serve. O app foi pensado para quem acumula pontos sem acompanhar. Ele mostra o que você tem em linguagem simples, e a equipe está a um toque no WhatsApp.</p></details>
+    <details><summary>O app emite a passagem?</summary><p>Não. O app mostra as oportunidades e organiza sua viagem. A emissão é feita por você no site do programa, ou pela nossa equipe para quem contrata a gestão.</p></details>
+    <details><summary>Quando sai o plano completo e quanto vai custar?</summary><p>Está em preparação e o valor ainda não foi definido. Quem está no plano grátis é avisado primeiro.</p></details>
+    <details><summary>O que é a gestão de milhas?</summary><p>É o serviço em que a equipe do Diego cuida dos seus pontos o ano inteiro: estratégia, acompanhamento e emissão das passagens. É indicada para quem gasta a partir de R$ 15 mil por mês no cartão.</p></details>
+  </div>
+</div></section>
+
+<section class="faixa"><div class="wrap centro">
+  <h2>A próxima viagem <em>já está no seu cartão.</em></h2>
+  <p class="sub" style="margin-bottom:24px">Gastos são viagens. Comece vendo o que os seus já renderam.</p>
+  <a class="btn" href="#cadastro">Quero meu acesso grátis</a>
+</div></section>
+
+<footer><div class="wrap">
+  <b>Gastos são viagens.</b>
+  Diego Moreira · Gestor de Viagens com Milhas · Vida de Viagem<br>
+  As ofertas exibidas no app vêm das páginas públicas das companhias e podem mudar sem aviso. O app não vende passagens.
+</div></footer>
+
+<div class="fixo"><a class="btn" href="#cadastro">Quero meu acesso grátis</a></div>
+
+<script>
+const API = 'https://www.portaldiegomilhas.com.br/api/leads';
+const WPP = '5532991769530';
+const $ = id => document.getElementById(id);
+const wpp = txt => 'https://wa.me/' + WPP + '?text=' + encodeURIComponent(txt);
+
+$('wppGestao').href = wpp('Olá! Vi a página do app Gastos são Viagens e quero saber mais sobre a gestão de milhas.');
+
+$('tel').addEventListener('input', e => {
+  const d = e.target.value.replace(/\D/g, '').slice(0, 11);
+  e.target.value = d.length > 6 ? `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`
+    : d.length > 2 ? `(${d.slice(0,2)}) ${d.slice(2)}` : d;
+});
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const erro = $('erro'); erro.textContent = '';
+  const nome = $('nome').value.trim();
+  const tel = $('tel').value.replace(/\D/g, '');
+  const email = $('email').value.trim();
+  const gasto = $('gasto').value, uso = $('uso').value, interesse = $('interesse').value;
+  const aceite = $('aceite').checked;
+
+  if (nome.split(/\s+/).length < 2) return erro.textContent = 'Informe seu nome completo.';
+  if (tel.length < 10) return erro.textContent = 'Informe o WhatsApp com DDD.';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return erro.textContent = 'Informe um e-mail válido.';
+  if (!gasto || !uso || !interesse) return erro.textContent = 'Responda as três perguntas rápidas.';
+
+  const botao = $('enviar'); botao.disabled = true; botao.textContent = 'Enviando...';
+  const utm = new URLSearchParams(location.search);
+  try {
+    const r = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        negocio: 'MILHAS',
+        origem: 'app-gastos-sao-viagens',
+        nome, email,
+        // O Portal manda mensagem automática para quem tem WhatsApp no cadastro.
+        // Sem autorização marcada, o telefone vai só como dado do cadastro.
+        whatsapp: aceite ? '55' + tel : null,
+        website: $('website').value,
+        respostas: {
+          telefone: '55' + tel,
+          autorizaContato: aceite,
+          autorizadoEm: aceite ? new Date().toISOString() : null,
+          gastoMensal: Number(gasto),
+          percentualNaoUsado: Number(uso),
+          interesse,
+          utmSource: utm.get('utm_source'), utmContent: utm.get('utm_content'),
+        },
+      }),
+    });
+    if (!r.ok) throw new Error('falha');
+    $('wppOk').href = wpp(`Olá! Sou ${nome.split(/\s+/)[0]} e acabei de pedir meu acesso ao app Gastos são Viagens.`);
+    $('form').style.display = 'none';
+    $('ok').style.display = 'block';
+    $('ok').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } catch {
+    erro.textContent = 'Não foi possível enviar agora. Tente de novo em instantes.';
+    botao.disabled = false; botao.textContent = 'Quero meu acesso grátis';
+  }
+});
+</script>
+</body>
+</html>
