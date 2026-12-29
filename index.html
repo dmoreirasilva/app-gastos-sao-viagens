@@ -124,6 +124,10 @@ footer{border-top:1px solid rgba(138,116,64,.35);padding:30px 0 90px;font-size:.
 footer b{color:var(--creme);font-family:"Playfair Display",serif;font-size:1rem;display:block;margin-bottom:6px}
 .fixo{display:none}
 
+.quem .wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px;align-items:center}
+.quem img{width:100%;max-width:380px;height:auto;display:block;margin:0 auto;border-radius:24px;border:1px solid var(--ouro);background:#000}
+.quem p{margin-top:14px}
+@media(max-width:820px){.quem .wrap{grid-template-columns:1fr;gap:26px;text-align:center}.quem img{max-width:300px}.quem .acoes{justify-content:center}}
 @media(max-width:820px){
   section{padding:48px 0}
   .hero .wrap{grid-template-columns:1fr;gap:34px}
@@ -167,6 +171,17 @@ footer b{color:var(--creme);font-family:"Playfair Display",serif;font-size:1rem;
     <p class="ilustra">Tela ilustrativa.</p>
   </div>
 </div></header>
+
+<section class="quem"><div class="wrap">
+  <img src="diego-moreira.jpg" alt="Diego Moreira sorrindo, sentado, de blazer azul" width="880" height="1100" loading="lazy">
+  <div>
+    <span class="tag">Quem está por trás</span>
+    <h2>Oi, eu sou o <em>Diego Moreira.</em></h2>
+    <p>Sou gestor de viagens com milhas e criei o Gastos são Viagens para você planejar a sua viagem em minutos: os dias organizados, o mapa, a estimativa de gastos e o melhor bairro para ficar.</p>
+    <p>Comece pelo roteiro grátis. Se ficar com dúvida, um botão leva você ao WhatsApp da minha equipe.</p>
+    <div class="acoes" style="margin-top:22px"><a class="btn" href="https://app.gastossaoviagens.com.br/roteiro">Montar meu roteiro grátis</a></div>
+  </div>
+</div></section>
 
 <section class="dor"><div class="wrap centro">
   <h2>Viajar é a parte boa. <em>Planejar não precisa dar trabalho.</em></h2>
